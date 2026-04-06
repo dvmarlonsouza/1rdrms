@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RED DEAD ARENA 🏜️</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Rye&family=Cinzel:wght@400;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        :root {
+            --outlaw: #c41e3a;
+            --law: #1e3ac4;
+            --sand: #d4a574;
+            --dark: #1a0f0a;
+        }
+
+        body {
+            background: var(--dark);
+            color: #fff;
+            font-family: 'Cinzel', serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tela {
+            display: none;
+            width: 100%;
+            max-width: 600px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .tela.ativa {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .titulo {
+            font-family: 'Rye', cursive;
+            font-size: 3.5em;
+            color: var(--outlaw);
+            text-shadow: 0 0 20px #c41e3a, 2px 2px 4px #000;
+            margin-bottom: 10px;
+            letter-spacing: 3px;
+        }
+
+        .subtitulo {
+            color: var(--sand);
+            margin-bottom: 50px;
+            letter-spacing: 3px;
+            font-size: 1.1em;
+        }
+
+        .input-senha {
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid var(--outlaw);
+            color: var(--outlaw);
+            font-size: 2em;
+            text-align: center;
+            width: 150px;
+            padding: 10px;
+            font-family: 'Cinzel', serif;
+            outline: none;
+            letter-spacing: 10px;
+            margin-bottom: 30px;
+        }
+
+        .input-senha::placeholder {
+            color: #4a2c17;
+        }
+
+        .btn {
+            background: transparent;
+            border: 2px solid var(--outlaw);
+            color: var(--outlaw);
+            padding: 15px 40px;
+            font-size: 1.1em;
+            font-family: 'Cinzel', serif;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin: 10px;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            background: var(--outlaw);
+            color: #fff;
+            box-shadow: 0 0 20px #c41e3a;
+        }
+
+        .btn-grande {
+            display: block;
+            width: 100%;
+            max-width: 300px;
+            margin: 20px auto;
+            padding: 30px;
+            font-size: 1.3em;
+        }
+
+        .btn-voltar {
+            border-color: #666;
+            color: #666;
+            margin-top: 30px;
+        }
+
+        .btn-voltar:hover {
+            border-color: var(--sand);
+            color: var(--sand);
+            background: transparent;
+            box-shadow: none;
+        }
+
+        .erro {
+            color: #ff0000;
+            margin-top: 15px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .erro.mostrar {
+            opacity: 1;
+        }
+
+        .menu-card {
+            background: linear-gradient(135deg, rgba(196,30,58,0.1) 0%, transparent 100%);
+            border: 2px solid rgba(196,30,58,0.3);
+            padding: 40px;
+            margin: 20px auto;
+            max-width: 300px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .menu-card:hover {
+            border-color: var(--outlaw);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(196,30,58,0.3);
+        }
+
+        .menu-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .menu-label {
+            font-family: 'Rye', cursive;
+            font-size: 1.5em;
+            color: var(--outlaw);
+        }
+
+        .regra-box {
+            background: rgba(196,30,58,0.05);
+            border: 1px solid rgba(196,30,58,0.3);
+            padding: 20px;
+            margin: 15px 0;
+            text-align: left;
+        }
+
+        .regra-titulo {
+            color: var(--outlaw);
+            margin-bottom: 10px;
+            font-weight: bold;
+            font-family: 'Rye', cursive;
+        }
+
+        .regra-titulo.law {
+            color: var(--law);
+        }
+
+        .vantagem {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(196,30,58,0.1);
+        }
+
+        .spinner {
+            width: 80px;
+            height: 80px;
+            border: 4px solid rgba(196,30,58,0.3);
+            border-top-color: var(--outlaw);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 30px auto;
+        }
+
+        .esperando-texto {
+            color: var(--outlaw);
+            font-family: 'Rye', cursive;
+            font-size: 1.5em;
+            animation: pulse 2s infinite;
+        }
+
+        .placar {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            margin-bottom: 30px;
+        }
+
+        .placar-item {
+            text-align: center;
+        }
+
+        .placar-nome {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .placar-nome.outlaw { color: var(--outlaw); }
+        .placar-nome.law { color: var(--law); }
+
+        .placar-num {
+            font-size: 3em;
+            font-family: 'Rye', cursive;
+        }
+
+        .placar-num.outlaw { color: var(--outlaw); text-shadow: 0 0 10px #c41e3a; }
+        .placar-num.law { color: var(--law); text-shadow: 0 0 10px #1e3ac4; }
+
+        .turno-info {
+            background: rgba(196,30,58,0.1);
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(196,30,58,0.3);
+        }
+
+        .turno-info.law-turn {
+            background: rgba(30,58,196,0.1);
+            border-color: rgba(30,58,196,0.3);
+        }
+
+        .turno-jogador {
+            font-family: 'Rye', cursive;
+            font-size: 1.3em;
+            color: var(--outlaw);
+        }
+
+        .turno-jogador.law { color: var(--law); }
+
+        .arena {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            margin: 30px 0;
+            min-height: 150px;
+        }
+
+        .slot {
+            width: 100px;
+            height: 150px;
+            border: 2px solid rgba(196,30,58,0.3);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            background: rgba(0,0,0,0.5);
+        }
+
+        .slot.preenchido {
+            border-color: var(--outlaw);
+            background: rgba(196,30,58,0.1);
+        }
+
+        .slot.preenchido.law {
+            border-color: var(--law);
+            background: rgba(30,58,196,0.1);
+        }
+
+        .slot.secreto {
+            background: rgba(196,30,58,0.2);
+            border-color: var(--outlaw);
+        }
+
+        .slot.secreto.law {
+            background: rgba(30,58,196,0.2);
+            border-color: var(--law);
+        }
+
+        .vs {
+            font-family: 'Rye', cursive;
+            font-size: 2em;
+            color: var(--sand);
+        }
+
+        .cartas {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .carta {
+            width: 90px;
+            height: 140px;
+            background: rgba(196,30,58,0.05);
+            border: 2px solid rgba(196,30,58,0.3);
+            border-radius: 8px;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .carta.law {
+            background: rgba(30,58,196,0.05);
+            border-color: rgba(30,58,196,0.3);
+        }
+
+        .carta:hover {
+            transform: translateY(-10px);
+            border-color: var(--outlaw);
+            box-shadow: 0 0 20px rgba(196,30,58,0.3);
+        }
+
+        .carta.law:hover {
+            border-color: var(--law);
+            box-shadow: 0 0 20px rgba(30,58,196,0.3);
+        }
+
+        .carta-num {
+            font-family: 'Rye', cursive;
+            font-size: 2em;
+            color: var(--outlaw);
+        }
+
+        .carta.law .carta-num { color: var(--law); }
+
+        .carta-nome {
+            font-size: 0.8em;
+            margin: 5px 0;
+        }
+
+        .carta-tipo {
+            font-size: 0.7em;
+            color: #666;
+        }
+
+        .btn-sortear {
+            padding: 20px 50px;
+            font-size: 1.3em;
+        }
+
+        .resultado-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .resultado-overlay.ativo {
+            display: flex;
+        }
+
+        .resultado-titulo {
+            font-family: 'Rye', cursive;
+            font-size: 3em;
+            margin-bottom: 30px;
+        }
+
+        .resultado-cartas {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 20px;
+        }
+
+        .carta-grande {
+            width: 130px;
+            height: 190px;
+            border: 2px solid var(--outlaw);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            background: rgba(196,30,58,0.1);
+        }
+
+        .carta-grande.law {
+            border-color: var(--law);
+            background: rgba(30,58,196,0.1);
+        }
+
+        .final-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #1a0f0a;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+        }
+
+        .final-overlay.ativo {
+            display: flex;
+        }
+
+        .final-titulo {
+            font-family: 'Rye', cursive;
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .final-placar {
+            font-size: 2.5em;
+            margin-bottom: 40px;
+            font-family: 'Rye', cursive;
+        }
+
+        .wanted {
+            border: 3px solid var(--outlaw);
+            padding: 5px 15px;
+            display: inline-block;
+            margin-top: 10px;
+            font-family: 'Rye', cursive;
+            color: var(--outlaw);
+        }
+
+        .wanted.law {
+            border-color: var(--law);
+            color: var(--law);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TELA 1: LOGIN -->
+    <div id="tela-login" class="tela ativa">
+        <div class="titulo">RED DEAD</div>
+        <div class="subtitulo">ARENA DO FAROESTE</div>
+        <input type="password" class="input-senha" id="senha" maxlength="3" placeholder="***">
+        <br>
+        <button class="btn" onclick="entrar()">ENTRAR</button>
+        <div class="erro" id="erro">SENHA INCORRETA</div>
+    </div>
+
+    <!-- TELA 2: MENU -->
+    <div id="tela-menu" class="tela">
+        <div class="menu-card" onclick="mudarTela('tela-modos')">
+            <div class="menu-icon">🏜️</div>
+            <div class="menu-label">ARENA</div>
+        </div>
+        <div class="menu-card" onclick="mudarTela('tela-comojogar')">
+            <div class="menu-icon">📜</div>
+            <div class="menu-label">COMO JOGAR</div>
+        </div>
+    </div>
+
+    <!-- TELA 3: COMO JOGAR -->
+    <div id="tela-comojogar" class="tela">
+        <div class="titulo" style="font-size: 2.5em;">COMO JOGAR</div>
+        
+        <div class="regra-box">
+            <div class="regra-titulo">♦️ FORA DA LEI</div>
+            <div class="vantagem"><span>Arthur</span><span>→</span><span>vence Javier</span></div>
+            <div class="vantagem"><span>John</span><span>→</span><span>vence Edgar</span></div>
+            <div class="vantagem"><span>Dutch</span><span>→</span><span>vence Hosea</span></div>
+        </div>
+
+        <div class="regra-box">
+            <div class="regra-titulo law">🔷 DENTRO DA LEI</div>
+            <div class="vantagem"><span>Edgar</span><span>→</span><span>vence John</span></div>
+            <div class="vantagem"><span>Hosea</span><span>→</span><span>vence Dutch</span></div>
+            <div class="vantagem"><span>Javier</span><span>→</span><span>vence Arthur</span></div>
+        </div>
+
+        <div class="regra-box" style="text-align: center;">
+            Mesmo número = EMPATE<br>
+            Primeiro a 6 pontos vence!
+        </div>
+
+        <button class="btn btn-voltar" onclick="mudarTela('tela-menu')">VOLTAR</button>
+    </div>
+
+    <!-- TELA 4: MODOS -->
+    <div id="tela-modos" class="tela">
+        <div class="subtitulo">ESCOLHA O MODO</div>
+        
+        <button class="btn btn-grande" onclick="modoSelecionado = 'offline'; mudarTela('tela-submodos')">
+            📱 OFFLINE
+        </button>
+        
+        <button class="btn btn-grande" onclick="mudarTela('tela-online')">
+            🌐 ONLINE
+        </button>
+        
+        <button class="btn btn-voltar" onclick="mudarTela('tela-menu')">VOLTAR</button>
+    </div>
+
+    <!-- TELA 5: ONLINE -->
+    <div id="tela-online" class="tela">
+        <div class="spinner"></div>
+        <div class="esperando-texto">ESPERANDO JOGADORES</div>
+        <button class="btn btn-voltar" onclick="mudarTela('tela-modos')">CANCELAR</button>
+    </div>
+
+    <!-- TELA 6: SUBMODOS -->
+    <div id="tela-submodos" class="tela">
+        <div class="subtitulo">TIPO DE DUELO</div>
+        
+        <button class="btn btn-grande" onclick="iniciarJogo('manual')">
+            🎯 MANUAL
+        </button>
+        
+        <button class="btn btn-grande" onclick="iniciarJogo('aleatorio')">
+            🎲 ALEATÓRIO
+        </button>
+        
+        <button class="btn btn-voltar" onclick="mudarTela('tela-modos')">VOLTAR</button>
+    </div>
+
+    <!-- TELA 7: JOGO -->
+    <div id="tela-jogo" class="tela">
+        <div class="subtitulo" id="modo-display">MODO MANUAL</div>
+        
+        <div class="placar">
+            <div class="placar-item">
+                <div class="placar-nome outlaw" id="nome-p1">FORA DA LEI</div>
+                <div class="placar-num outlaw" id="placar-p1">0</div>
+            </div>
+            <div class="placar-item">
+                <div class="placar-nome law" id="nome-p2">DENTRO DA LEI</div>
+                <div class="placar-num law" id="placar-p2">0</div>
+            </div>
+        </div>
+
+        <div class="turno-info" id="escolha-faccao">
+            <div class="turno-jogador">PRIMEIRO JOGADOR - ESCOLHA SEU LADO:</div>
+            <div style="margin-top: 15px;">
+                <button class="btn" onclick="escolherFaccao('outlaw')">♦️ FORA DA LEI</button>
+                <button class="btn" onclick="escolherFaccao('law')" style="border-color: var(--law); color: var(--law);">🔷 DENTRO DA LEI</button>
+            </div>
+        </div>
+
+        <div id="area-batalha" style="display: none;">
+            <div class="turno-info" id="turno-box">
+                <div class="turno-jogador" id="turno-texto">VEZ DO FORA DA LEI</div>
+            </div>
+
+            <div class="arena">
+                <div class="slot" id="slot-p1">?</div>
+                <div class="vs">VS</div>
+                <div class="slot" id="slot-p2">?</div>
+            </div>
+
+            <div id="area-cartas">
+                <div style="color: #666; margin-bottom: 15px;" id="texto-acao">ESCOLHA SUA CARTA</div>
+                <div class="cartas" id="cartas-container"></div>
+            </div>
+        </div>
+
+        <button class="btn btn-voltar" onclick="mudarTela('tela-menu'); resetarJogo()">SAIR</button>
+    </div>
+
+    <!-- RESULTADO -->
+    <div class="resultado-overlay" id="resultado">
+        <div class="resultado-titulo" id="resultado-titulo">VITÓRIA!</div>
+        <div class="resultado-cartas">
+            <div class="carta-grande" id="res-carta-p1"></div>
+            <div class="carta-grande law" id="res-carta-p2"></div>
+        </div>
+        <div style="color: #666; margin-bottom: 20px;" id="resultado-motivo"></div>
+        <button class="btn" onclick="proximaRodada()">CONTINUAR</button>
+    </div>
+
+    <!-- FINAL -->
+    <div class="final-overlay" id="final">
+        <div class="final-titulo" id="final-titulo">FIM DO DUELO</div>
+        <div class="final-placar" id="final-placar">0 : 0</div>
+        <div class="wanted" id="wanted-poster">FORA DA LEI VENCEU</div>
+        <button class="btn" onclick="resetarJogo(); mudarTela('tela-menu')">NOVO DUELO</button>
+    </div>
+
+    <script>
+        // DADOS RED DEAD - SEM NUMEROS ROMANOS
+        const OUTLAWS = [
+            { id: 1, nome: "Arthur" },
+            { id: 2, nome: "John" },
+            { id: 3, nome: "Dutch" }
+        ];
+
+        const LAWMEN = [
+            { id: 1, nome: "Edgar" },
+            { id: 2, nome: "Hosea" },
+            { id: 3, nome: "Javier" }
+        ];
+
+        // Matriz: [Outlaw][Lawman] = 1 (outlaw vence), -1 (law vence), 0 (empate)
+        // Arthur(0) vs Edgar(0)=empate, vs Hosea(1)=perde, vs Javier(2)=vence
+        // John(1) vs Edgar(0)=vence, vs Hosea(1)=empate, vs Javier(2)=perde  
+        // Dutch(2) vs Edgar(0)=perde, vs Hosea(1)=vence, vs Javier(2)=empate
+        const MATRIZ = [
+            [0, -1, 1],
+            [1, 0, -1],
+            [-1, 1, 0]
+        ];
+
+        // ESTADO
+        let modoSelecionado = '';
+        let submodo = '';
+        let jogo = {
+            p1Faccao: null, p2Faccao: null,
+            turno: 1,
+            rodada: 1,
+            placarP1: 0, placarP2: 0,
+            escolhaP1: null, escolhaP2: null
+        };
+
+        // NAVEGAÇÃO
+        function mudarTela(id) {
+            document.querySelectorAll('.tela').forEach(t => t.classList.remove('ativa'));
+            document.getElementById(id).classList.add('ativa');
+        }
+
+        // LOGIN
+        function entrar() {
+            if (document.getElementById('senha').value === '000') {
+                mudarTela('tela-menu');
+            } else {
+                const erro = document.getElementById('erro');
+                erro.classList.add('mostrar');
+                document.getElementById('tela-login').style.animation = 'shake 0.5s';
+                setTimeout(() => {
+                    erro.classList.remove('mostrar');
+                    document.getElementById('tela-login').style.animation = '';
+                }, 2000);
+            }
+        }
+
+        document.getElementById('senha').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') entrar();
+        });
+
+        // INICIAR JOGO
+        function iniciarJogo(tipo) {
+            submodo = tipo;
+            document.getElementById('modo-display').textContent = 'MODO ' + tipo.toUpperCase();
+            
+            jogo = {
+                p1Faccao: null, p2Faccao: null,
+                turno: 1, rodada: 1,
+                placarP1: 0, placarP2: 0,
+                escolhaP1: null, escolhaP2: null
+            };
+            
+            document.getElementById('escolha-faccao').style.display = 'block';
+            document.getElementById('area-batalha').style.display = 'none';
+            document.getElementById('placar-p1').textContent = '0';
+            document.getElementById('placar-p2').textContent = '0';
+            document.getElementById('slot-p1').textContent = '?';
+            document.getElementById('slot-p1').className = 'slot';
+            document.getElementById('slot-p2').textContent = '?';
+            document.getElementById('slot-p2').className = 'slot';
+            
+            mudarTela('tela-jogo');
+        }
+
+        // ESCOLHER FACÇÃO
+        function escolherFaccao(faccao) {
+            jogo.p1Faccao = faccao;
+            jogo.p2Faccao = faccao === 'outlaw' ? 'law' : 'outlaw';
+            
+            document.getElementById('nome-p1').textContent = jogo.p1Faccao === 'outlaw' ? 'FORA DA LEI' : 'DENTRO DA LEI';
+            document.getElementById('nome-p1').className = jogo.p1Faccao === 'outlaw' ? 'placar-nome outlaw' : 'placar-nome law';
+            document.getElementById('placar-p1').className = jogo.p1Faccao === 'outlaw' ? 'placar-num outlaw' : 'placar-num law';
+            
+            document.getElementById('nome-p2').textContent = jogo.p2Faccao === 'outlaw' ? 'FORA DA LEI' : 'DENTRO DA LEI';
+            document.getElementById('nome-p2').className = jogo.p2Faccao === 'outlaw' ? 'placar-nome outlaw' : 'placar-nome law';
+            document.getElementById('placar-p2').className = jogo.p2Faccao === 'outlaw' ? 'placar-num outlaw' : 'placar-num law';
+            
+            document.getElementById('escolha-faccao').style.display = 'none';
+            document.getElementById('area-batalha').style.display = 'block';
+            
+            atualizarTurno();
+        }
+
+        // ATUALIZAR TURNO
+        function atualizarTurno() {
+            const isOutlawTurn = (jogo.turno === 1 && jogo.p1Faccao === 'outlaw') || 
+                                 (jogo.turno === 2 && jogo.p2Faccao === 'outlaw');
+            
+            const turnoBox = document.getElementById('turno-box');
+            const turnoTexto = document.getElementById('turno-texto');
+            
+            if (isOutlawTurn) {
+                turnoBox.className = 'turno-info';
+                turnoTexto.className = 'turno-jogador';
+                turnoTexto.textContent = 'VEZ DO FORA DA LEI';
+            } else {
+                turnoBox.className = 'turno-info law-turn';
+                turnoTexto.className = 'turno-jogador law';
+                turnoTexto.textContent = 'VEZ DO DENTRO DA LEI';
+            }
+            
+            const container = document.getElementById('cartas-container');
+            container.innerHTML = '';
+            
+            const isP1 = jogo.turno === 1;
+            const faccao = isP1 ? jogo.p1Faccao : jogo.p2Faccao;
+            const cartas = faccao === 'outlaw' ? OUTLAWS : LAWMEN;
+            const isOutlaw = faccao === 'outlaw';
+            
+            if (submodo === 'aleatorio') {
+                // MODO ALEATORIO - MOSTRA DIRETO, SEM "?"
+                document.getElementById('texto-acao').textContent = 'CLIQUE PARA SORTEAR';
+                const btn = document.createElement('button');
+                btn.className = 'btn btn-sortear';
+                btn.style.borderColor = isOutlaw ? 'var(--outlaw)' : 'var(--law)';
+                btn.style.color = isOutlaw ? 'var(--outlaw)' : 'var(--law)';
+                btn.textContent = '🎲 SORTEAR';
+                btn.onclick = () => sortearCarta();
+                container.appendChild(btn);
+            } else {
+                // MODO MANUAL
+                document.getElementById('texto-acao').textContent = 'ESCOLHA SUA CARTA';
+                cartas.forEach((c, i) => {
+                    const div = document.createElement('div');
+                    div.className = 'carta' + (isOutlaw ? '' : ' law');
+                    div.onclick = () => jogarCarta(i);
+                    div.innerHTML = `
+                        <div class="carta-num">${c.id}</div>
+                        <div class="carta-nome">${c.nome}</div>
+                    `;
+                    container.appendChild(div);
+                });
+            }
+        }
+
+        // SORTEAR - 100% ALEATORIO
+        function sortearCarta() {
+            const sorteada = Math.floor(Math.random() * 3);
+            jogarCarta(sorteada);
+        }
+
+        // JOGAR CARTA
+        function jogarCarta(idx) {
+            const isP1 = jogo.turno === 1;
+            const faccao = isP1 ? jogo.p1Faccao : jogo.p2Faccao;
+            const cartas = faccao === 'outlaw' ? OUTLAWS : LAWMEN;
+            const carta = cartas[idx];
+            const isOutlaw = faccao === 'outlaw';
+            
+            if (isP1) {
+                jogo.escolhaP1 = idx;
+                
+                // MODO MANUAL: "?" SECRETO | MODO ALEATORIO: MOSTRA DIRETO
+                if (submodo === 'manual') {
+                    document.getElementById('slot-p1').innerHTML = '?';
+                    document.getElementById('slot-p1').className = isOutlaw ? 'slot secreto' : 'slot secreto law';
+                } else {
+                    document.getElementById('slot-p1').innerHTML = `<div style="text-align:center;"><div style="font-size:1.5em;">${carta.id}</div><div style="font-size:0.7em;">${carta.nome}</div></div>`;
+                    document.getElementById('slot-p1').className = isOutlaw ? 'slot preenchido' : 'slot preenchido law';
+                }
+                
+                jogo.turno = 2;
+                atualizarTurno();
+                
+            } else {
+                jogo.escolhaP2 = idx;
+                
+                // MODO MANUAL: "?" SECRETO | MODO ALEATORIO: MOSTRA DIRETO
+                if (submodo === 'manual') {
+                    document.getElementById('slot-p2').innerHTML = '?';
+                    document.getElementById('slot-p2').className = isOutlaw ? 'slot secreto' : 'slot secreto law';
+                    setTimeout(revelarCartas, 800);
+                } else {
+                    document.getElementById('slot-p2').innerHTML = `<div style="text-align:center;"><div style="font-size:1.5em;">${carta.id}</div><div style="font-size:0.7em;">${carta.nome}</div></div>`;
+                    document.getElementById('slot-p2').className = isOutlaw ? 'slot preenchido' : 'slot preenchido law';
+                    setTimeout(calcularResultado, 600);
+                }
+            }
+        }
+
+        // REVELAR CARTAS (APENAS MODO MANUAL)
+        function revelarCartas() {
+            const c1 = jogo.p1Faccao === 'outlaw' ? OUTLAWS[jogo.escolhaP1] : LAWMEN[jogo.escolhaP1];
+            const c2 = jogo.p2Faccao === 'outlaw' ? OUTLAWS[jogo.escolhaP2] : LAWMEN[jogo.escolhaP2];
+            
+            const p1IsOutlaw = jogo.p1Faccao === 'outlaw';
+            
+            document.getElementById('slot-p1').innerHTML = `<div style="text-align:center;"><div style="font-size:1.5em;">${c1.id}</div><div style="font-size:0.7em;">${c1.nome}</div></div>`;
+            document.getElementById('slot-p1').className = p1IsOutlaw ? 'slot preenchido' : 'slot preenchido law';
+            
+            document.getElementById('slot-p2').innerHTML = `<div style="text-align:center;"><div style="font-size:1.5em;">${c2.id}</div><div style="font-size:0.7em;">${c2.nome}</div></div>`;
+            document.getElementById('slot-p2').className = p1IsOutlaw ? 'slot preenchido law' : 'slot preenchido';
+            
+            setTimeout(calcularResultado, 600);
+        }
+
+        // CALCULAR RESULTADO
+        function calcularResultado() {
+            const c1 = jogo.p1Faccao === 'outlaw' ? OUTLAWS[jogo.escolhaP1] : LAWMEN[jogo.escolhaP1];
+            const c2 = jogo.p2Faccao === 'outlaw' ? OUTLAWS[jogo.escolhaP2] : LAWMEN[jogo.escolhaP2];
+            
+            let resultado, motivo;
+            
+            const idxP1 = jogo.escolhaP1;
+            const idxP2 = jogo.escolhaP2;
+            
+            if (jogo.p1Faccao === 'outlaw' && jogo.p2Faccao === 'law') {
+                // P1 = Outlaw, P2 = Law
+                const res = MATRIZ[idxP1][idxP2];
+                if (res === 1) { 
+                    resultado = 'p1'; 
+                    motivo = `${c1.nome} vence ${c2.nome}`; 
+                }
+                else if (res === -1) { 
+                    resultado = 'p2'; 
+                    motivo = `${c2.nome} vence ${c1.nome}`; 
+                }
+                else { 
+                    resultado = 'empate'; 
+                    motivo = 'Empate'; 
+                }
+            } else {
+                // P1 = Law, P2 = Outlaw
+                const res = MATRIZ[idxP2][idxP1];
+                if (res === 1) { 
+                    // Outlaw (P2) vence
+                    resultado = 'p2'; 
+                    motivo = `${c2.nome} vence ${c1.nome}`; 
+                }
+                else if (res === -1) { 
+                    // Law (P1) vence
+                    resultado = 'p1'; 
+                    motivo = `${c1.nome} vence ${c2.nome}`; 
+                }
+                else { 
+                    resultado = 'empate'; 
+                    motivo = 'Empate'; 
+                }
+            }
+            
+            if (resultado === 'p1') jogo.placarP1++;
+            else if (resultado === 'p2') jogo.placarP2++;
+            
+            document.getElementById('placar-p1').textContent = jogo.placarP1;
+            document.getElementById('placar-p2').textContent = jogo.placarP2;
+            
+            const titulo = document.getElementById('resultado-titulo');
+            const p1IsOutlaw = jogo.p1Faccao === 'outlaw';
+            
+            if (resultado === 'empate') {
+                titulo.textContent = '⚖️ EMPATE';
+                titulo.style.color = '#d4a574';
+            } else if (resultado === 'p1') {
+                titulo.textContent = p1IsOutlaw ? '♦️ FORA DA LEI VENCE' : '🔷 DENTRO DA LEI VENCE';
+                titulo.style.color = p1IsOutlaw ? '#c41e3a' : '#1e3ac4';
+            } else {
+                titulo.textContent = p1IsOutlaw ? '🔷 DENTRO DA LEI VENCE' : '♦️ FORA DA LEI VENCE';
+                titulo.style.color = p1IsOutlaw ? '#1e3ac4' : '#c41e3a';
+            }
+            
+            document.getElementById('res-carta-p1').innerHTML = `<div style="font-size:2em;color:${p1IsOutlaw ? '#c41e3a' : '#1e3ac4'};">${c1.id}</div><div>${c1.nome}</div>`;
+            document.getElementById('res-carta-p1').className = p1IsOutlaw ? 'carta-grande' : 'carta-grande law';
+            
+            document.getElementById('res-carta-p2').innerHTML = `<div style="font-size:2em;color:${p1IsOutlaw ? '#1e3ac4' : '#c41e3a'};">${c2.id}</div><div>${c2.nome}</div>`;
+            document.getElementById('res-carta-p2').className = p1IsOutlaw ? 'carta-grande law' : 'carta-grande';
+            
+            document.getElementById('resultado-motivo').textContent = motivo;
+            
+            document.getElementById('resultado').classList.add('ativo');
+        }
+
+        // PROXIMA RODADA
+        function proximaRodada() {
+            document.getElementById('resultado').classList.remove('ativo');
+            
+            if (jogo.placarP1 >= 6 || jogo.placarP2 >= 6) {
+                const p1IsOutlaw = jogo.p1Faccao === 'outlaw';
+                const outlawVenceu = (jogo.placarP1 > jogo.placarP2 && p1IsOutlaw) || 
+                                     (jogo.placarP2 > jogo.placarP1 && !p1IsOutlaw);
+                
+                document.getElementById('final-titulo').textContent = outlawVenceu ? 'FORA DA LEI VENCEU' : 'DENTRO DA LEI VENCEU';
+                document.getElementById('final-titulo').style.color = outlawVenceu ? '#c41e3a' : '#1e3ac4';
+                
+                document.getElementById('final-placar').textContent = `${jogo.placarP1} : ${jogo.placarP2}`;
+                
+                const wanted = document.getElementById('wanted-poster');
+                wanted.textContent = outlawVenceu ? 'WANTED: DEAD OR ALIVE' : 'LAW PREVAILS';
+                wanted.className = outlawVenceu ? 'wanted' : 'wanted law';
+                wanted.style.color = outlawVenceu ? '#c41e3a' : '#1e3ac4';
+                wanted.style.borderColor = outlawVenceu ? '#c41e3a' : '#1e3ac4';
+                
+                document.getElementById('final').classList.add('ativo');
+                return;
+            }
+            
+            jogo.rodada++;
+            jogo.turno = 1;
+            jogo.escolhaP1 = null;
+            jogo.escolhaP2 = null;
+            
+            document.getElementById('slot-p1').textContent = '?';
+            document.getElementById('slot-p1').className = 'slot';
+            document.getElementById('slot-p2').textContent = '?';
+            document.getElementById('slot-p2').className = 'slot';
+            
+            atualizarTurno();
+        }
+
+        // RESETAR
+        function resetarJogo() {
+            document.getElementById('final').classList.remove('ativo');
+            document.getElementById('resultado').classList.remove('ativo');
+            jogo = {
+                p1Faccao: null, p2Faccao: null,
+                turno: 1, rodada: 1,
+                placarP1: 0, placarP2: 0,
+                escolhaP1: null, escolhaP2: null
+            };
+        }
+    </script>
+</body>
+</html>
